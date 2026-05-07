@@ -1,0 +1,73 @@
+from flask import Flask, request
+
+app = Flask(__name__)
+
+# Weak credentials for demonstration
+USERNAME = "admin"
+PASSWORD = "12345"
+
+# Track failed attempts
+attempts = 0
+
+@app.route('/', methods=['GET', 'POST'])
+def login():
+    global attempts
+
+    if request.method == 'POST':
+
+        # Lock account after 5 failed attempts
+        if attempts >= 5:
+            return "<h3>Account Locked Due To Multiple Failed Attempts</h3>"
+
+        user = request.form['username']
+        pwd = request.form['password']
+
+        # Successful login
+        if user == USERNAME and pwd == PASSWORD:
+            attempts = 0
+            return "<h2>Login Successful</h2>"
+
+        # Failed login
+        else:
+            attempts += 1
+            return f"""
+            <h2>Login Failed</h2>
+            <p>Attempts Left: {5 - attempts}</p>
+            """
+
+    # Login Page
+    return '''
+    <html>
+    <head>
+        <title>Login System</title>
+    </head>
+
+    <body style="font-family: Arial; text-align:center; margin-top:100px;">
+
+        <h1>Password Strength & Brute Force Demo</h1>
+
+        <form method="post">
+
+            <input type="text"
+                   name="username"
+                   placeholder="Enter Username"
+                   required>
+            <br><br>
+
+            <input type="password"
+                   name="password"
+                   placeholder="Enter Password"
+                   required>
+            <br><br>
+
+            <input type="submit" value="Login">
+
+        </form>
+
+    </body>
+    </html>
+    '''
+
+# Run Flask Server
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
